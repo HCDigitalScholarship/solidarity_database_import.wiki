@@ -1,1 +1,4 @@
 This is the page for web developers who continue to work on this app or who want to learn the codes.
+
+## Django-import-export
+Django-import-export is a big chunk of this application. Because users need to import a large number of data in CSV format periodically, Django-import-export plays a very import role to let users conveniently import and edit the data of a large number.  Also, there are a few special cases which require somewhat complicated importing process (ex. some values should be auto-generated, or some old entries should be auto-deleted), so studying the import workflow of Django-import-export is very helpful for customizing this widget and realizing the goals. 
