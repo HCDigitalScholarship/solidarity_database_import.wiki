@@ -1,5 +1,17 @@
 This page is for web developers who want to learn the codes of this application or continue to work on it. Great work and good luck :D
 
+#### Keywords (Control/Command + F):
+* models.py
+  * proxy model
+  * NUCA models
+* admin.py
+  * django-import-export
+  * geodjango and geocoding
+  * auto-deletion of NUCA locations
+  * override admin templates
+
+***
+
 ## models.py
 Because this application is connecting to an existing **PostGIS** database, we can not change the structures of the tables easily. To avoid changing the tables when building models and migrating, we asked Django to auto-generate **all** except two of the models in this application through this command:
 ```
@@ -32,12 +44,11 @@ One, as we have already introduced above, is NCUA.
 
 The other is [NCUA_edit](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L333). This model is to help users clean up the raw data from NCUA. There are more than 20,000 locations in NCUA spreadsheet, but each location does not have oid, which is the key to import Locations data and build relationships with other tables. Usually looking up the oid for each location is done manually and very inefficient. Now with this model, the oid can be auto-filled by **Django-import-export** if the location is already in the database; for the new location, the oid will be empty and leaving for users to create or update. This model will reduce a great amount of work of users. 
  
-
 ## admin.py
 ### Django-import-export
 [Django-import-export](https://django-import-export.readthedocs.io/en/latest/index.html) is a big chunk of this application. Because users need to import a large number of data in CSV format periodically, Django-import-export plays a very import role to let users conveniently import and edit the data of a large number.  Also, there are a few special cases which require somewhat complicated importing process (ex. some values should be auto-generated, or some old entries should be auto-deleted), so studying the [import data workflow](https://django-import-export.readthedocs.io/en/latest/import_workflow.html) of Django-import-export is very helpful for customizing this widget and realizing the goals. 
 
-
 ### GeoDjango and Geocoding
-### Auto-delete Credit Unions
-#### Override Django-import-export admin template
+
+### Auto-deletion Credit Unions
+### Override Django-import-export admin template
