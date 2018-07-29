@@ -42,13 +42,22 @@ As for why the field of oid is a foreign key to Organizations, it is because som
 ### Two newly added models
 One, as we have already introduced above, is NCUA. 
 
-The other is [NCUA_edit](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L333). This model is to help users clean up the raw data from NCUA. There are more than 20,000 locations in NCUA spreadsheet, but each location does not have oid, which is the key to import Locations data and build relationships with other tables. Usually looking up the oid for each location is done manually and very inefficient. Now with this model, the oid can be auto-filled by **Django-import-export** if the location is already in the database; for the new location, the oid will be empty and leaving for users to create or update. This model will reduce a great amount of work of users. 
+The other is [NCUA_edit](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L333). This model is to help users clean up the raw data from NCUA. There are more than 20,000 locations in NCUA spreadsheet, but each location does not have oid, which is the key to import Locations data and build relationships with other tables. Usually looking up the oid for each location is done manually and very inefficient. Now with this model, the oid can be auto-filled by **Django-import-export** if the location is already in the database; for the new location, the oid will be empty and left for users to create or update. This model will reduce a great amount of work of users. 
  
 ## admin.py
 ### Django-import-export
-[Django-import-export](https://django-import-export.readthedocs.io/en/latest/index.html) is a big chunk of this application. Because users need to import a large number of data in CSV format periodically, Django-import-export plays a very import role to let users conveniently import and edit the data of a large number.  Also, there are a few special cases which require somewhat complicated importing process (ex. some values should be auto-generated, or some old entries should be auto-deleted), so studying the [import data workflow](https://django-import-export.readthedocs.io/en/latest/import_workflow.html) of Django-import-export is very helpful for customizing this widget and realizing the goals. 
+[Django-import-export](https://django-import-export.readthedocs.io/en/latest/index.html) is a big chunk of this application. Because users need to import a large number of data in CSV format periodically, Django-import-export plays a very import role to let users conveniently import and edit the data of a large number.  Also, there are a few special cases which require somewhat complicated importing process (ex. some values should be auto-generated, or some old entries should be auto-deleted), so studying the [import data workflow](https://django-import-export.readthedocs.io/en/latest/import_workflow.html) of Django-import-export is very helpful for customizing this widget and realizing the goals.
+
+#### How to work with Foreign key relationship
 
 ### GeoDjango and Geocoding
+For how to start a GeoDjango project and how Geocoding works, please refer to Cookbook.
+
+This project needs GeoDjango and Geocoding for its Locations data, so that the map widget can automatically show these locations in form of points. In the Locations model, [geographic_location](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L304) is a Pointfield, which is one of the spatial fields of **GeoDjango** model and only needs longitude and latitude to generate a point on the map. 
+
+Locations data is usually created or updated through a CSV file; this file only provides address information without any point-field value in geographic_location. So we need **Geocoding** to transform an address to a pair of longitude and latitude to make GeoDjango work. 
+
+We customized the workflow of **Django-import-export** to do the geocoding and generate the point-field values for geographic_location row by row when users import data. However, Geocoding charges us some money every time when we use it. To reduce the cost, we need to make sure we do not do duplicate work; that is, we want to skip the current row if the address is already in the database and has a point-field value in the geographic_location field. That is why we overrode the [skip-row](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L85) method. 
 
 ### Auto-deletion Credit Unions
 ### Override Django-import-export admin template
