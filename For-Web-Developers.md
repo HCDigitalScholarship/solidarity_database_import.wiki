@@ -7,7 +7,7 @@ This page is for web developers who want to learn the codes of this application 
 * admin.py
   * django-import-export
   * geodjango and geocoding
-  * auto-deletion of NUCA locations
+  * auto-delete of NUCA locations
   * override admin templates
 
 ***
@@ -40,7 +40,7 @@ The idea of **get_queryset** is simple: first, we get a list of oid of ncua; the
 As for why the field of oid is a foreign key to Organizations, it is because some data of NCUA have a wrong organization type (tid != 15). In order to let users easily check and update the data by displaying tid as well on the admin page of NCUA, we thought it could be easier to have a foreign key relationship with Organizations since oid and tid are paired in the model [OrgAndTypeAssoc](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L386). But using CharField probably does not make any big difference.
 
 ### Two newly added models
-One, as we have already introduced above, is NCUA. 
+One, as we have already introduced above, is NCUA. There are two main usages of this model. One is to help create the **proxy model** of Locations, which we call CreditUnions (or Locations(NCUA) as shown on the admin). The other is to provide a list to **Django-import-export** so that it can use the list to check with the importing data and delete the old data which are not in the new spreadsheet. Because we need to update the database of Locations and its proxy model at first (that is we need to have the old NCUA data delete first), and then generate a new proxy model for the admin interface, **users should update the data in NCUA after they import new spreadsheet to CreditUnions (Locations(NCUA))**. 
 
 The other is [NCUA_edit](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L333). This model is to help users clean up the raw data from NCUA. There are more than 20,000 locations in NCUA spreadsheet, but each location does not have oid, which is the key to import Locations data and build relationships with other tables. Usually looking up the oid for each location is done manually and very inefficient. Now with this model, the oid can be auto-filled by **Django-import-export** if the location is already in the database; for the new location, the oid will be empty and left for users to create or update. This model will reduce a great amount of work of users. 
  
@@ -48,16 +48,33 @@ The other is [NCUA_edit](https://github.com/HCDigitalScholarship/solidarity_data
 ### Django-import-export
 [Django-import-export](https://django-import-export.readthedocs.io/en/latest/index.html) is a big chunk of this application. Because users need to import a large number of data in CSV format periodically, Django-import-export plays a very import role to let users conveniently import and edit the data of a large number.  Also, there are a few special cases which require somewhat complicated importing process (ex. some values should be auto-generated, or some old entries should be auto-deleted), so studying the [import data workflow](https://django-import-export.readthedocs.io/en/latest/import_workflow.html) of Django-import-export is very helpful for customizing this widget and realizing the goals.
 
-#### How to work with Foreign key relationship
+#### To work with Foreignkey relationship
+Things will be somewhat complicated with foreignkey or manytomany relationship when users try to import new data, because we want to simultaneously add the new values to the other tables that are in the relationship. In this application, we customized a foreignkey widget, [OidWidget](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L30), and [here](https://github.com/django-import-export/django-import-export/issues/318) is the reference.  
 
 ### GeoDjango and Geocoding
-For how to start a GeoDjango project and how Geocoding works, please refer to Cookbook.
+If you want to know more details about how to start a GeoDjango project and how Geocoding works, please refer to Cookbook.
 
-This project needs GeoDjango and Geocoding for its Locations data, so that the map widget can automatically show these locations in form of points. In the Locations model, [geographic_location](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L304) is a Pointfield, which is one of the spatial fields of **GeoDjango** model and only needs longitude and latitude to generate a point on the map. 
+This project uses **GeoDjango** to display its location data as points on the map. In the model Locations, [geographic_location](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/models.py#L304) is a Pointfield, which is one of the spatial fields of GeoDjango and only needs longitude and latitude to generate the point on the map. 
 
-Locations data is usually created or updated through a CSV file; this file only provides address information without any point-field value in geographic_location. So we need **Geocoding** to transform an address to a pair of longitude and latitude to make GeoDjango work. 
+In this project, Locations data is usually created or updated through the import of CSV files; the files only provide address information without any point-field value in geographic_location. So we use **Geocoding** to convert the addresses into geographic coordinates for our Pointfield. 
 
-We customized the workflow of **Django-import-export** to do the geocoding and generate the point-field values for geographic_location row by row when users import data. However, Geocoding charges us some money every time when we use it. To reduce the cost, we need to make sure we do not do duplicate work; that is, we want to skip the current row if the address is already in the database and has a point-field value in the geographic_location field. That is why we overrode the [skip-row](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L85) method. 
+We customized the workflow of **Django-import-export** to do the geocoding row by row so that the database automatically gets the point-field data when users import the CSV files specifically of Locations data. However, Geocoding charges us some money every time when we use it. To reduce the cost, we want to make sure we do not do duplicate work; that is, we want to skip the current row if the address is already in the database and has a point-field value in the geographic_location field. That is why we overrode the [skip-row()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L85) method, (and make sure you switch the default value of [skip_unchanged](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L83) to True under the Meta class).
 
-### Auto-deletion Credit Unions
+After skip-row() filters our importing data, the rest is passed to [before_save_instance()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L85). Firstly, we extract address information from each importing row in form of string; secondly, we do the geocoding by calling [google](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/geocode.py#L5) function in `geocode.py`, which returns a bunch of geographic information in JSON (for more details, please go to the Cookbook); later, we use if statement to filter the geocoding result, in case the result is not valid (empty), and then get the longitude and latitude from the returning JSON; finally, we turn the coordinate into a point-field value by using [Point()](https://stackoverflow.com/questions/48293366/migrate-to-geodjango-points-from-longitude-latitude) and store it in the field of geographic_location.
+
+So now, when we open each Locations object on the admin page, we can see the address show as a point on the map widget.
+
+### Auto-delete
+As we have talked in **Proxy model**, the proxy model CreditUnions requires auto-delete the old data, that does not appear in the new importing spreadsheet, from the database, while keeping other functions (ex. geocoding) same as Locations. So we extended the workflow of **Django-import-export** again to achieve auto-delete.
+
+First, under the class CreditUnionResource we add a variable [imported_row_pks](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L134) to collect all the ids of imported row, and at the method [before_import()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L146) we reassign this variable as an empty list to clean up the leftover values from the last import.
+
+Then, we need to collect the ids of imported rows. There are two types of imported rows: one is skipped row and the other is un-skipped row. As we have introduced in **GeoDjango and Geocoding**, we skip the row which has the address already in the database, so these rows will not get into the rest importing process and therefore will not append to the Result. Thus, we need to [collect their ids](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L164) before they are skipped. But you might ask, why not now collect the ids of other un-skipped rows as well? This is because so far the un-skipped rows (that they are new to the database) do not have an id yet, so if you collect their ids here, you will get None type value in your list. 
+
+So when do we collect the ids of un-skipped rows? We do this after they are saved ([after_save_instance()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L175)).
+
+Finally, in the method [after_import()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L178), we get a list of the oid of the existing NCUA locations based on model NCUA (notice that users have not updated the data in this model yet, so this list of oid represents "what we had") to generate a queryset of NCUA we had. Then we use the list **imported_rows_pks** to exclude those in the new spreadsheet, and delete the rest which are not in the spreadsheet. [Here](https://stackoverflow.com/questions/40743110/django-import-export-change-remove-records-absent-in-uploaded-file-against-db) is reference of this method. 
+
 ### Override Django-import-export admin template
+
+Firstly, we overrode the class [Result](https://github.com/django-import-export/django-import-export/blob/master/import_export/results.py#L28) in `results.py` of **Django-import_export** by adding two properties --one is a list of deleted rows and the other is the count of these rows --and call it [myResult](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/myresults.py#L11) in `myresults.py` and overrode the classmethod [get_result_class()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L144) to return myResult.
