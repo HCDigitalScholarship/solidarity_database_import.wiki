@@ -36,22 +36,22 @@ Here are the sample formats for some models (all saved as CSV):
 [[ images/ncua_edit_sample.png ]]
 ***
 
-After choosing the file and picking the right format, clicking `SUBMIT` will lead you to the preview page (**Notes**: even though there are a few options for the format, CSV is working best for our importer. And we suggest try not to use Microsoft Excel to convert CSV format, because sometimes it gets some small error when doing the convertion):
+After choosing the file and picking the right format, clicking `SUBMIT` will lead you to the preview page (**Notes**: even though there are a few options for the format, CSV is working best for our importer. And we suggest try not to use Microsoft Excel to convert CSV format, because sometimes it gets some small error when doing the conversion):
 [[ images/import_interface2.png ]]
 
 The preview page looks like this, and the first column of the table indicates the status (new, update, skipped, or delete) of each importing row:
 [[ images/preview.png ]]
 
-For **Locations** & **Locations(NCUA)** models, rows are skipped when their information are already in the database and do not have any difference than the database except for the last column **geographic_location**. And you might find out that the in your CSV file you do not have any values for this column, but on the preview you get something like "SRID=4326;POINT (-75.305656 40.0093478)". It is because our importer extracts the address information of each row when you import the CSV file, and generates the geographic coordinates like this to display the locations on the map. Because we are charged every time when we produce a new geographic pair, as long as other information does not change, we skip the row from our geocoding process. So don't get nervous when you see a red highlight when the status is skipped. You are fine!
+For **Locations** & **Locations(NCUA)** models, rows are skipped when their information is already in the database and do not have any difference than the database except for the last column **geographic_location**. And you might find out that the in your CSV file you do not have any values for this column, but on the preview, you get something like "SRID=4326;POINT (-75.305656 40.0093478)". It is because our importer extracts the address information of each row when you import the CSV file, and generates the geographic coordinates like this to display the locations on the map. Because we are charged every time when we produce a new geographic pair, as long as other information does not change, we skip the row from our geocoding process. So don't get nervous when you see a red highlight when the status is skipped. You are fine!
 
-*Another important notes*: all changes will be made **only** when you click the button `COMFIRM IMPORT`. Don't worry if you do something wrong before it.
+* Other important notes*: all changes will be made **only** when you click the button `CONFIRM IMPORT`. Don't worry if you do something wrong before it.
 
-After you click `COMFIRM IMPORT`, you will see a success message in green! 
-[[ images/success ]]
+After you click `CONFIRM IMPORT`, you will see a success message in green! 
+[[ images/success.png ]]
 
-Open one of the object you just import, you will see all information are there, and for **Locations** and **Locations(NCUA)**, you get see a point on the map corresponding to the address.
-[[ images/location ]]
-[[ images/location2 ]]
+Open one of the objects you just import, you will see all information are there, and for **Locations** and **Locations(NCUA)**, you see a point on the map corresponding to the address.
+[[ images/location.png ]]
+[[ images/location2.png ]]
 
 
 
