@@ -52,6 +52,9 @@ For **Locations** & **Locations(NCUA)** models, rows are skipped when their info
 
 It is because our importer extracts the address information of each row when you import the CSV file, and generates the geographic coordinates like this to display the locations on the map. Because we are charged every time when we produce a new geographic pair, as long as other information does not change, we skip the row from our geocoding process. So don't get nervous when you see a red highlight when the status is skipped. You are fine!
 
+And **Locations(NCUA)** has a special preview interface looks like this, and clicking the `Delete` button allows you to check the objects that will be deleted:
+[[ images/delete.png ]]
+
 *Other important notes*: all changes will be made **only** when you click the button `CONFIRM IMPORT`. Don't worry if you do something wrong before it.
 
 After you click `CONFIRM IMPORT`, you will see a success message in green! 
@@ -79,9 +82,9 @@ NCUA(edit) | works for editing NCUA spreadsheet. Usually, the raw data does not 
 4. Select format (usually CSV) and click `SUBMIT`, and a new spreadsheet ("spreadsheet B") is downloaded to your computer.
 5. Open **Locations(NCUA)** and import spreadsheet B.
 6. Edit spreadsheet B by copying the whole column of oid and saving it as a new spreadsheet ("spreadsheet C").
-7. Open **NCUA** and import spreadsheet C.
+7. Open **NCUA**, click a random checkbox ahead of one row, and select the action `Delete all NCUA` and click `Go` to delete all the old NCUA data. After the table is clean, import spreadsheet C.
 
-You are done! The order that NCUA(edit) -> Locations(NCUA) -> NCUA should be strictly followed; otherwise, some data can be mis-deleted from Locations database, or not all newly-updated NCUA will show on the Locations(NCUA).
+You are done! The order that *NCUA(edit) -> Locations(NCUA) -> NCUA* should be strictly followed; otherwise, some data can be mis-deleted from Locations database, or not all newly-updated NCUA will show on the Locations(NCUA).
 
 Thanks for your hard work!
 
