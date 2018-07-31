@@ -1,2 +1,2 @@
 - [ ] migrate from the local to the server
-- [ ] add an intermediate page of the action `Delete all NCUA` in NCUA admin
+- [ ] add an intermediate page of the action `Delete all NCUA` in NCUA admin (*We got codes in [delete_all()](https://github.com/HCDigitalScholarship/solidarity_database_import/blob/master/data/admin.py#L233), and a customized admin template in `templates/admin/data/delete_intermediate.html`, but we could not let admin get the POST data from the intermediate page. The reference to this idea is [here](https://tech.willandskill.se/custom-django-admin-2/).*)
