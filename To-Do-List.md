@@ -1,0 +1,2 @@
+- [ ] migrate from the local to the server
+- [ ] add an intermediate page of the action `Delete all NCUA` in NCUA admin
