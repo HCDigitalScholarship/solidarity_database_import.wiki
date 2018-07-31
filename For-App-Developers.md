@@ -37,7 +37,7 @@ Since we did not have any field in the original table to mark which credit union
 
 The idea of **get_queryset** is simple: first, we get a list of oid of NCUA; then we return the objects of which the oids are on the list.  
 
-As for why the admin page for NCUA includes tids, it is because some data of NCUA have a wrong organization type (tid != 15). In order to let users check and update the data, we thought it would be convenient to have the tid of each location on the table as well. 
+As for why the admin page for NCUA includes tids, it is because some data of NCUA have a wrong organization type (tid != 15). In order to let users check and update the database, we thought it would be a good idea to have the tid of each location on the table as well. And since not all organizations have a matching tid, when there is no tid for that location, we will return a string "No tid" to the table to remind users to update the database.
 
 ### Two newly added models
 One, as we have already introduced above, is NCUA. There are two main functions of this model. One is to help create the **proxy model** of Locations, which we call CreditUnions (or Locations(NCUA) as shown on the admin). The other is to provide a list to **Django-import-export** so that it can use the list to check with the importing data and delete the old data which are not in the new spreadsheet. Because we need to update the database of Locations and its proxy model at first (that is we need to have the old NCUA data delete first), and then generate a new proxy model for the admin interface, users should update the data in NCUA **after** they import new spreadsheet to CreditUnions (Locations(NCUA)). 
